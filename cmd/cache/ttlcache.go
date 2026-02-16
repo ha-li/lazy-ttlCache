@@ -13,14 +13,14 @@ type item struct {
 }
 
 const (
-	defaultTTL int64 = 10 // seconds
+	defaultTTL time.Duration = 10 * time.Second
 )
 
 type ttlCache struct {
 	mu    sync.RWMutex
 	keys  []string
 	store map[string]item
-	ttl   int64
+	ttl   time.Duration
 }
 
 type Cache interface {
@@ -37,7 +37,6 @@ func NewTtl(keysToSave []string, opts ...Option) Cache {
 	}
 
 	c.keys = keysToSave
-	c.store = make(map[string]item)
 
 	c.store = c.load()
 
@@ -56,7 +55,7 @@ func (c *ttlCache) Get(key string) (string, bool) {
 	}
 
 	// check if the item is expired
-	if time.Now().Unix()-i.lastUpdate < c.ttl {
+	if time.Now().Unix()-i.lastUpdate < int64(c.ttl.Seconds()) {
 		c.mu.RUnlock()
 		return i.value, true
 	}

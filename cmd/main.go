@@ -9,7 +9,7 @@ import (
 func main() {
 	keys := []string{"apple", "orange", "bakeyr"}
 
-	cache := cache.NewTtl(keys, cache.WithTTL(35))
+	cache := cache.NewTtl(keys, cache.WithTTL(35*time.Second))
 	for i := 0; i < 10; i++ {
 		for _, key := range keys {
 			v, _ := cache.Get(key)
